@@ -17,6 +17,16 @@
 | `gemini-2.0-flash-001` | Gemini 2.0 Flash Stable | ✅ Yes (may be region-dependent) | Stable |
 | `gemini-1.5-flash` | Older Flash model | ❌ No (text-only output) | Stable |
 | `gemini-1.5-pro` | Older Pro model | ❌ No (text-only output) | Stable |
+| `gemini-2.0-flash-lite` | Gemini 2.0 Flash Lite — faster, lower cost | ❌ No (text-only) | Stable |
+| `gemini-2.5-flash` | Gemini 2.5 Flash — latest reasoning-capable Flash | ❌ No (text-only) | Stable |
+| `gemini-2.5-pro` | Gemini 2.5 Pro — max reasoning & multimodal | ❌ No (text-only) | Stable |
+
+### Gemini Nano (On-Device Models — NOT available via API)
+
+| Model ID | Description | Image Gen Support | Availability |
+|---|---|---|---|
+| `gemini-nano-1` | Smallest Gemini variant, optimized for on-device inference | ❌ No (text-only) | Pixel, Chrome, Android |
+| `gemini-nano-2` | Second-gen Nano with improved reasoning & latency | ❌ No (text-only) | Pixel 10+, Android 16+ |
 
 ### Imagen Models (Vertex AI / Dedicated API)
 
@@ -195,7 +205,7 @@ GenerateContentResponse
 
 ---
 
-## 7. Limitations & Known Issues
+|## 7. Limitations & Known Issues
 
 - **Gemini 2.0 Flash (Exp)** is experimental — quality and availability may vary
 - Image output is limited to **8 images per request**
@@ -203,6 +213,8 @@ GenerateContentResponse
 - The model may refuse certain prompts due to safety filters
 - Generated images have a **maximum resolution** of ~1024×1024 (varies by aspect ratio)
 - The `google-genai` SDK is newer than `google-generativeai` — some features may differ
+- **Gemini Nano** (`gemini-nano-1`, `gemini-nano-2`), **Gemini Flash Lite**, and **Gemini 2.5** models are **text-only** — they do not support image generation
+- **Gemini Nano** models are on-device only (Pixel, Chrome, Android) and NOT accessible via the Gemini API
 
 ---
 
