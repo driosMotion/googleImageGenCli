@@ -11,21 +11,61 @@
 
 ## 1. Nano Banana Models
 
-Nano Banana is Google's official codename for its native image generation & editing models on the Gemini API. There are three models:
+Nano Banana is Google's official codename for its native image generation & editing models on the Gemini API. There are three tiers:
 
-| Model ID | Codename | Description | Status |
-|---|---|---|---|
-| `gemini-2.5-flash-image` | **Nano Banana** (v1) | Image generation & editing. Optimized for speed, flexibility, and contextual understanding. | Stable |
-| `gemini-3.1-flash-image` | **Nano Banana 2** | Faster generation, high-volume production. 512px to 4K resolution, 14 aspect ratios, grounding support. | Stable |
-| `gemini-3-pro-image` | **Nano Banana Pro** | State-of-the-art. Built on Gemini 3 Pro. Highest-fidelity native image creation with character consistency. | Stable |
+### Nano Banana v1 — `gemini-2.5-flash-image`
 
-**Capabilities (all three):**
+**The budget workhorse.** Based on Gemini 2.5 Flash. Fast, cheap, and good for simple prompts where you don't need fancy aspect ratios or high resolution.
+
+| What | Detail |
+|---|---|
+| Cost (1K image) | **$0.039/image** — cheapest option |
+| Max resolution | 1024×1024 (1K) — only 1:1 ratio |
+| Best for | Bulk generation, thumbnails, icons, quick prototypes, cost-sensitive projects |
+| Not good for | Wide/panoramic images, high detail, character consistency |
+
+### Nano Banana 2 — `gemini-3.1-flash-image` ⭐ **Recommended**
+
+**The default.** Based on Gemini 3.1 Flash. Best balance of speed, quality, and price. Supports all 14 aspect ratios, up to 4K resolution, and Google Search/Maps grounding.
+
+| What | Detail |
+|---|---|
+| Cost (1K image) | **$0.067/image** — great value |
+| Max resolution | 4096×4096 (4K) — 14 aspect ratios |
+| Best for | Most use cases: social media, posters, concept art, batch production |
+| Extra features | Google Search grounding (knowledge-aware images), 512px (0.5K) option for ultra-cheap thumbnails |
+| Grounding | Can include real-world knowledge from Google Search in generated images |
+
+### Nano Banana Pro — `gemini-3-pro-image`
+
+**The premium option.** Based on Gemini 3 Pro. Highest fidelity, best for photorealistic output, character consistency across multiple images, and production-quality assets.
+
+| What | Detail |
+|---|---|
+| Cost (1K image) | **$0.134/image** — premium tier |
+| Max resolution | 4096×4096 (4K) — 14 aspect ratios |
+| Best for | Photorealistic portraits, brand assets, character-driven scenes, high-quality marketing |
+| Extra features | Character consistency across images (up to 5 reference images), object inclusion, highest detail preservation |
+
+---
+
+### Which model does gemini.google.com use?
+
+The Gemini web app (https://gemini.google.com) doesn't publicly document which specific backend model it uses for image generation. Google typically routes web traffic to their latest stable image model without naming it to users. Based on the API docs, **Nano Banana 2 (`gemini-3.1-flash-image`)** is the recommended default for the Gemini API, and it's likely what powers the web experience for most users, with potential fallback to Nano Banana Pro for higher-quality requests.
+
+**Bottom line:** For your own projects, start with Nano Banana 2. Switch to v1 if cost is critical, or to Pro if you need maximum quality and character consistency.
+
+---
+
+### Capabilities (all three)
+
 - Text-to-image generation
 - Image editing (text + image input → new image)
 - Multi-turn conversational editing (chat sessions)
 - Safety filters with configurable thresholds
 
-**Gemini 3 models additionally support:**
+### Gemini 3 models additionally support
+
 - Google Search grounding (in-image knowledge)
 - Google Maps grounding
 - Character consistency (up to 4-5 reference images)
