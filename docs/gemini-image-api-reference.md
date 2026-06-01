@@ -15,18 +15,24 @@
 |---|---|---|---|
 | `gemini-2.0-flash-exp` | Gemini 2.0 Flash Experimental — supports native image generation via Imagen 3 built-in | ✅ Yes | Experimental |
 | `gemini-2.0-flash-001` | Gemini 2.0 Flash Stable | ✅ Yes (may be region-dependent) | Stable |
-| `gemini-1.5-flash` | Older Flash model | ❌ No (text-only output) | Stable |
-| `gemini-1.5-pro` | Older Pro model | ❌ No (text-only output) | Stable |
-| `gemini-2.0-flash-lite` | Gemini 2.0 Flash Lite — faster, lower cost | ❌ No (text-only) | Stable |
-| `gemini-2.5-flash` | Gemini 2.5 Flash — latest reasoning-capable Flash | ❌ No (text-only) | Stable |
-| `gemini-2.5-pro` | Gemini 2.5 Pro — max reasoning & multimodal | ❌ No (text-only) | Stable |
 
-### Gemini Nano (On-Device Models — NOT available via API)
+### Nano Banana (Gemini Flash Image) — Image Generation & Editing
 
-| Model ID | Description | Image Gen Support | Availability |
+Nano Banana is Google's codename for its purpose-built image generation & editing models built on the Gemini Flash architecture.
+
+| Model ID | Codename | Description | Status |
 |---|---|---|---|
-| `gemini-nano-1` | Smallest Gemini variant, optimized for on-device inference | ❌ No (text-only) | Pixel, Chrome, Android |
-| `gemini-nano-2` | Second-gen Nano with improved reasoning & latency | ❌ No (text-only) | Pixel 10+, Android 16+ |
+| `gemini-2.5-flash-image` | **Nano Banana** (v1) | Image generation & editing model. Went viral for turning selfies into 3D figurines. | Stable |
+| `gemini-3.1-flash-image` | **Nano Banana 2** | Faster generation, high-volume production use cases. 512px to 4K resolution, 14 aspect ratios. | Stable |
+| `gemini-3-pro-image` | **Nano Banana Pro** | State-of-the-art, built on Gemini 3 Pro. Highest-fidelity native image creation. | Stable |
+
+### Other Gemini Models (Text-Only)
+
+| Model ID | Description | Status |
+|---|---|---|
+| `gemini-2.0-flash-lite` | Faster, lower cost variant of Flash | Stable |
+| `gemini-2.5-flash` | Latest reasoning-capable Flash model | Stable |
+| `gemini-2.5-pro` | Max reasoning & multimodal | Stable |
 
 ### Imagen Models (Vertex AI / Dedicated API)
 
@@ -213,8 +219,8 @@ GenerateContentResponse
 - The model may refuse certain prompts due to safety filters
 - Generated images have a **maximum resolution** of ~1024×1024 (varies by aspect ratio)
 - The `google-genai` SDK is newer than `google-generativeai` — some features may differ
-- **Gemini Nano** (`gemini-nano-1`, `gemini-nano-2`), **Gemini Flash Lite**, and **Gemini 2.5** models are **text-only** — they do not support image generation
-- **Gemini Nano** models are on-device only (Pixel, Chrome, Android) and NOT accessible via the Gemini API
+- **Gemini Nano** (`gemini-nano-1`, `gemini-nano-2`) is a separate on-device text-only model, NOT related to Nano Banana. Do not confuse them.
+- **Nano Banana** models (`gemini-2.5-flash-image`, `gemini-3.1-flash-image`, `gemini-3-pro-image`) DO support image generation and editing
 
 ---
 

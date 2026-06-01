@@ -32,7 +32,7 @@ def main():
 
 
 @main.command()
-@click.argument("prompt")
+@click.argument("prompt", required=False)
 @click.option(
     "-n", "--count",
     default=1,
@@ -105,11 +105,20 @@ def generate(
     """
     if list_models:
         console.print("[bold]Available models for image generation:[/bold]")
-        console.print("  • gemini-2.0-flash-exp  (recommended — native image gen)")
-        console.print("  • gemini-2.0-flash-001  (stable, may support image gen)")
+        console.print("  • gemini-2.0-flash-exp    (experimental — native image gen)")
+        console.print("  • gemini-2.0-flash-001    (stable, may support image gen)")
+        console.print("  • gemini-2.5-flash-image  (Nano Banana v1 — image gen & editing)")
+        console.print("  • gemini-3.1-flash-image  (Nano Banana 2 — high-volume image gen)")
+        console.print("  • gemini-3-pro-image      (Nano Banana Pro — state-of-the-art)")
         console.print()
-        console.print("[dim]Run `goolge-img models` for detailed info.[/dim]")
+        console.print("[dim]Run `goolge-img models` for full model listing.[/dim]")
         return
+
+    if not prompt:
+        console.print("[red]Error:[/red] PROMPT argument is required for image generation.")
+        console.print("Use [bold]--list-models[/bold] to list available models, or provide a prompt:")
+        console.print("  goolge-img generate \"a cyberpunk cat\"")
+        raise click.Abort()
 
     # Resolve API key
     resolved_key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
@@ -200,14 +209,15 @@ def models(api_key: str | None, model: str, list_all: bool):
     console.print("  gemini-2.0-flash-exp     Experimental, supports native image gen")
     console.print("  gemini-2.0-flash-001     Stable release, may include image gen")
     console.print()
+    console.print("[underline]Nano Banana (Gemini Flash Image) — image gen & editing:[/underline]")
+    console.print("  gemini-2.5-flash-image   Nano Banana v1 — image generation & editing")
+    console.print("  gemini-3.1-flash-image   Nano Banana 2 — faster, high-volume image gen")
+    console.print("  gemini-3-pro-image       Nano Banana Pro — state-of-the-art image gen")
+    console.print()
     console.print("[underline]Other Gemini models (text-only):[/underline]")
     console.print("  gemini-2.0-flash-lite    Faster, lower cost, text-only")
     console.print("  gemini-2.5-flash        Latest reasoning-capable Flash")
     console.print("  gemini-2.5-pro          Max reasoning & multimodal")
-    console.print()
-    console.print("[underline]Gemini Nano (on-device only, NOT API-accessible):[/underline]")
-    console.print("  gemini-nano-1           On-device smallest model")
-    console.print("  gemini-nano-2           Second-gen on-device Nano")
     console.print()
     console.print("[underline]Imagen models (via Vertex AI / dedicated API):[/underline]")
     console.print("  imagen-3.0-generate-001  High-quality text-to-image (Vertex)")
