@@ -63,14 +63,18 @@ class GeminiImageGenerator:
             "response_modalities": ["TEXT", "IMAGE"],
         }
 
-        # Add aspect ratio, resolution, and person generation via ImageConfig
+        # Add aspect ratio, resolution via ImageConfig
         img_config_kwargs: dict[str, str] = {}
         if aspect_ratio:
             img_config_kwargs["aspect_ratio"] = aspect_ratio
         if resolution:
             img_config_kwargs["image_size"] = resolution
-        img_config_kwargs["person_generation"] = person_generation
-        config_kwargs["image_config"] = genai_types.ImageConfig(**img_config_kwargs)
+        # Only pass person_generation if explicitly set to non-default
+        # (Developer API rejects this parameter — only Enterprise supports it)
+        if person_generation != "allow":
+            img_config_kwargs["person_generation"] = person_generation
+        if img_config_kwargs:
+            config_kwargs["image_config"] = genai_types.ImageConfig(**img_config_kwargs)
 
         generation_config = genai_types.GenerateContentConfig(**config_kwargs)
 
