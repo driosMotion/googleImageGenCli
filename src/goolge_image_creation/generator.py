@@ -63,14 +63,14 @@ class GeminiImageGenerator:
             "response_modalities": ["TEXT", "IMAGE"],
         }
 
-        # Add aspect ratio and resolution if specified
-        if aspect_ratio or resolution:
-            img_config: dict[str, str] = {}
-            if aspect_ratio:
-                img_config["aspect_ratio"] = aspect_ratio
-            if resolution:
-                img_config["image_size"] = resolution
-            config_kwargs["response_format"] = {"image": img_config}
+        # Add aspect ratio, resolution, and person generation via ImageConfig
+        img_config_kwargs: dict[str, str] = {}
+        if aspect_ratio:
+            img_config_kwargs["aspect_ratio"] = aspect_ratio
+        if resolution:
+            img_config_kwargs["image_size"] = resolution
+        img_config_kwargs["person_generation"] = person_generation
+        config_kwargs["image_config"] = genai_types.ImageConfig(**img_config_kwargs)
 
         generation_config = genai_types.GenerateContentConfig(**config_kwargs)
 
