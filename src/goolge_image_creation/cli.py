@@ -42,8 +42,18 @@ def main():
 @click.option(
     "-a", "--aspect-ratio",
     default="1:1",
-    type=click.Choice(["1:1", "3:4", "4:3", "9:16", "16:9"]),
-    help="Aspect ratio of the generated image.",
+    type=click.Choice([
+        "1:1", "1:4", "1:8", "2:3", "3:2", "3:4",
+        "4:1", "4:3", "4:5", "5:4", "8:1", "9:16",
+        "16:9", "21:9",
+    ]),
+    help="Aspect ratio of the generated image (Nano Banana 2 & Pro only).",
+)
+@click.option(
+    "-r", "--resolution",
+    default=None,
+    type=click.Choice(["512", "1K", "2K", "4K"]),
+    help="Image resolution. 512=512px (only Nano Banana 2), 1K=1024px, 2K=2048px, 4K=4096px.",
 )
 @click.option(
     "-o", "--output",
@@ -89,6 +99,7 @@ def generate(
     prompt: str,
     count: int,
     aspect_ratio: str,
+    resolution: str | None,
     output: str | None,
     model: str,
     api_key: str | None,
@@ -150,6 +161,7 @@ def generate(
                 count=count,
                 aspect_ratio=aspect_ratio,
                 person_generation=person_generation,
+                resolution=resolution,
             )
         except Exception as e:
             progress.stop()

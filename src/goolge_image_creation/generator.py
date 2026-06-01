@@ -15,9 +15,19 @@ except ImportError:
 
 
 class GeminiImageGenerator:
-    """Generate images using the Google Gemini API (Imagen/Gemini Flash)."""
+    """Generate images using the Google Gemini API (Nano Banana models)."""
 
-    def __init__(self, api_key: str, model: str = "gemini-2.0-flash-exp"):
+    # Nano Banana 2 & Pro support all 14 aspect ratios
+    ASPECT_RATIOS = [
+        "1:1", "1:4", "1:8", "2:3", "3:2", "3:4",
+        "4:1", "4:3", "4:5", "5:4", "8:1", "9:16",
+        "16:9", "21:9",
+    ]
+
+    # Supported resolutions
+    RESOLUTIONS = ["512", "1K", "2K", "4K"]
+
+    def __init__(self, api_key: str, model: str = "gemini-3.1-flash-image"):
         if not HAS_GENAI:
             raise ImportError(
                 "The 'google-genai' package is required. Install it with:\n"
@@ -33,14 +43,17 @@ class GeminiImageGenerator:
         count: int = 1,
         aspect_ratio: str = "1:1",
         person_generation: str = "allow",
+        resolution: str | None = None,
     ) -> list[Image.Image]:
         """Generate images from a text prompt.
 
         Args:
             prompt: Text description of the image to generate.
             count: Number of images to generate (1–8).
-            aspect_ratio: Aspect ratio — one of "1:1", "3:4", "4:3", "9:16", "16:9".
+            aspect_ratio: Aspect ratio — one of ASPECT_RATIOS.
             person_generation: Whether to allow people in generated images.
+            resolution: Image resolution — "512", "1K", "2K", or "4K".
+                        Pass None for model default.
 
         Returns:
             List of PIL Image objects.
@@ -50,16 +63,18 @@ class GeminiImageGenerator:
             response_modalities=["TEXT", "IMAGE"],
         )
 
-        contents = prompt
-
-        # For Gemini 2.0 Flash with native image generation,
-        # we configure the imagen tool
-        # Note: The API surface for image generation in google-genai SDK
-        # may vary. This implements the standard Gemini multimodal approach.
+        # Add aspect ratio and resolution if supported by the model
+        if aspect_ratio or resolution:
+            img_config: dict[str, str] = {}
+            if aspect_ratio:
+                img_config["aspect_ratio"] = aspect_ratio
+            if resolution:
+                img_config["image_size"] = resolution
+            generation_config.response_format = {"image": img_config}
 
         response = self.client.models.generate_content(
             model=self.model,
-            contents=contents,
+            contents=prompt,
             config=generation_config,
         )
 

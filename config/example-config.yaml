@@ -3,7 +3,7 @@
 
 # API key for Google Gemini (required)
 # Alternatively, set the GEMINI_API_KEY environment variable
-api_key: ""
+api_key: AIzaSyDz-zy-fgsbMdD83cF36TTklTVgIYjwf0Q
 
 # Default model for image generation
 default_model: "gemini-2.0-flash-exp"
@@ -22,3 +22,5 @@ image_format: "png"
 
 # Allow generation of people: allow or dont_allow
 person_generation: "allow"
+
+
