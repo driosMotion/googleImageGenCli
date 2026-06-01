@@ -52,8 +52,8 @@ def main():
 )
 @click.option(
     "-m", "--model",
-    default="gemini-2.0-flash-exp",
-    help="Gemini model to use for generation.",
+    default="gemini-3.1-flash-image",
+    help="Nano Banana model to use (gemini-2.5-flash-image, gemini-3.1-flash-image, gemini-3-pro-image).",
 )
 @click.option(
     "-k", "--api-key",
@@ -105,11 +105,9 @@ def generate(
     """
     if list_models:
         console.print("[bold]Available models for image generation:[/bold]")
-        console.print("  • gemini-2.0-flash-exp    (experimental — native image gen)")
-        console.print("  • gemini-2.0-flash-001    (stable, may support image gen)")
-        console.print("  • gemini-2.5-flash-image  (Nano Banana v1 — image gen & editing)")
-        console.print("  • gemini-3.1-flash-image  (Nano Banana 2 — high-volume image gen)")
-        console.print("  • gemini-3-pro-image      (Nano Banana Pro — state-of-the-art)")
+        console.print("  • gemini-2.5-flash-image  (Nano Banana v1 — image gen & editing, 1K max)")
+        console.print("  • gemini-3.1-flash-image  (Nano Banana 2 — production, up to 4K, 14 ratios)")
+        console.print("  • gemini-3-pro-image      (Nano Banana Pro — state-of-the-art, char consistency)")
         console.print()
         console.print("[dim]Run `goolge-img models` for full model listing.[/dim]")
         return
@@ -176,7 +174,7 @@ def generate(
 )
 @click.option(
     "-m", "--model",
-    default="gemini-2.0-flash-exp",
+    default="gemini-3.1-flash-image",
     help="Model name to query.",
 )
 @click.option(
@@ -203,27 +201,19 @@ def models(api_key: str | None, model: str, list_all: bool):
         return
 
     # Static reference
-    console.print("[bold]Google Gemini Models — Image Generation[/bold]")
-    console.print()
-    console.print("[underline]Gemini native image generation:[/underline]")
-    console.print("  gemini-2.0-flash-exp     Experimental, supports native image gen")
-    console.print("  gemini-2.0-flash-001     Stable release, may include image gen")
+    console.print("[bold]Nano Banana — Image Generation Models[/bold]")
     console.print()
     console.print("[underline]Nano Banana (Gemini Flash Image) — image gen & editing:[/underline]")
-    console.print("  gemini-2.5-flash-image   Nano Banana v1 — image generation & editing")
-    console.print("  gemini-3.1-flash-image   Nano Banana 2 — faster, high-volume image gen")
-    console.print("  gemini-3-pro-image       Nano Banana Pro — state-of-the-art image gen")
+    console.print("  gemini-2.5-flash-image   Nano Banana v1  — image gen & editing, 1K max res")
+    console.print("  gemini-3.1-flash-image   Nano Banana 2   — production, 512px-4K, 14 ratios")
+    console.print("  gemini-3-pro-image       Nano Banana Pro — state-of-the-art, char consistency")
     console.print()
-    console.print("[underline]Other Gemini models (text-only):[/underline]")
-    console.print("  gemini-2.0-flash-lite    Faster, lower cost, text-only")
-    console.print("  gemini-2.5-flash        Latest reasoning-capable Flash")
-    console.print("  gemini-2.5-pro          Max reasoning & multimodal")
+    console.print("[underline]Pricing (Standard, 1K images):[/underline]")
+    console.print("  gemini-2.5-flash-image   $0.039/image")
+    console.print("  gemini-3.1-flash-image   $0.067/image")
+    console.print("  gemini-3-pro-image       $0.134/image")
     console.print()
-    console.print("[underline]Imagen models (via Vertex AI / dedicated API):[/underline]")
-    console.print("  imagen-3.0-generate-001  High-quality text-to-image (Vertex)")
-    console.print("  imagen-3.0-fast-001      Faster, lower-cost variant")
-    console.print()
-    console.print("[dim]See docs/ for full parameter reference and pricing.[/dim]")
+    console.print("[dim]See docs/ for full pricing, aspect ratios, and resolutions.[/dim]")
 
 
 @main.command()

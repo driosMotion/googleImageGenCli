@@ -38,7 +38,8 @@ def test_models_command():
     runner = CliRunner()
     result = runner.invoke(main, ["models"])
     assert result.exit_code == 0
-    assert "gemini-2.0-flash-exp" in result.output
+    assert "Nano Banana" in result.output
+    assert "gemini-3.1-flash-image" in result.output
 
 
 def test_generator_import():
