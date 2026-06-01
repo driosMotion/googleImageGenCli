@@ -59,18 +59,20 @@ class GeminiImageGenerator:
             List of PIL Image objects.
         """
         # Build the generation config
-        generation_config = genai_types.GenerateContentConfig(
-            response_modalities=["TEXT", "IMAGE"],
-        )
+        config_kwargs: dict = {
+            "response_modalities": ["TEXT", "IMAGE"],
+        }
 
-        # Add aspect ratio and resolution if supported by the model
+        # Add aspect ratio and resolution if specified
         if aspect_ratio or resolution:
             img_config: dict[str, str] = {}
             if aspect_ratio:
                 img_config["aspect_ratio"] = aspect_ratio
             if resolution:
                 img_config["image_size"] = resolution
-            generation_config.response_format = {"image": img_config}
+            config_kwargs["response_format"] = {"image": img_config}
+
+        generation_config = genai_types.GenerateContentConfig(**config_kwargs)
 
         response = self.client.models.generate_content(
             model=self.model,
