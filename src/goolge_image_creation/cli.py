@@ -255,5 +255,181 @@ def slugify(text: str) -> str:
     return text.strip("-")
 
 
+@main.command()
+@click.argument(
+    "csv_path",
+    type=click.Path(exists=True, path_type=Path),
+)
+@click.option(
+    "-o", "--output",
+    default="goolge-batch",
+    help="Output directory for all generated images.",
+)
+@click.option(
+    "-n", "--count",
+    default=1,
+    type=click.IntRange(1, 8),
+    help="Default number of images per prompt (overridden by CSV column).",
+)
+@click.option(
+    "-a", "--aspect-ratio",
+    default="1:1",
+    type=click.Choice([
+        "1:1", "1:4", "1:8", "2:3", "3:2", "3:4",
+        "4:1", "4:3", "4:5", "5:4", "8:1", "9:16",
+        "16:9", "21:9",
+    ]),
+    help="Default aspect ratio (overridden by CSV column).",
+)
+@click.option(
+    "-r", "--resolution",
+    default=None,
+    type=click.Choice(["512", "1K", "2K", "4K"]),
+    help="Default resolution (overridden by CSV column).",
+)
+@click.option(
+    "-m", "--model",
+    default="gemini-3.1-flash-image",
+    help="Default Nano Banana model (overridden by CSV column).",
+)
+@click.option(
+    "-k", "--api-key",
+    default=None,
+    help="Gemini API key (defaults to GEMINI_API_KEY env var).",
+)
+@click.option(
+    "--format",
+    "image_format",
+    default="png",
+    type=click.Choice(["png", "jpeg"]),
+    help="Output image format.",
+)
+@click.option(
+    "--person-generation",
+    default="allow",
+    type=click.Choice(["allow", "dont_allow"]),
+    help="Whether to allow person generation.",
+)
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    help="Parse CSV and show what would be generated, without calling the API.",
+)
+def batch(
+    csv_path: Path,
+    output: str,
+    count: int,
+    aspect_ratio: str,
+    resolution: str | None,
+    model: str,
+    api_key: str | None,
+    image_format: str,
+    person_generation: str,
+    dry_run: bool,
+):
+    """Batch generate images from a CSV file.
+
+    The CSV must have a 'prompt' column. Optional columns:
+    count, aspect_ratio, resolution, model — these override the CLI defaults.
+
+    Example CSV:
+        prompt,count,aspect_ratio
+        a cyberpunk cat,2,16:9
+        a serene mountain lake,1,1:1
+        fantasy castle interior,4,3:4
+    """
+    import csv
+
+    if not dry_run:
+        resolved_key = api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not resolved_key:
+            console.print("[red]Error:[/red] No API key found. Set GEMINI_API_KEY env var or pass --api-key.")
+            raise click.Abort()
+
+    # Read CSV
+    rows: list[dict[str, str]] = []
+    with open(csv_path, newline="") as f:
+        reader = csv.DictReader(f)
+        if not reader.fieldnames or "prompt" not in reader.fieldnames:
+            console.print("[red]Error:[/red] CSV must have a 'prompt' column.")
+            console.print(f"Found columns: {reader.fieldnames}")
+            raise click.Abort()
+        for row in reader:
+            prompt = row.get("prompt", "").strip()
+            if prompt:
+                rows.append(row)
+
+    if not rows:
+        console.print("[red]Error:[/red] No prompts found in CSV.")
+        raise click.Abort()
+
+    console.print(f"[bold]Loaded {len(rows)} prompt(s) from[/bold] [cyan]{csv_path}[/cyan]")
+
+    if dry_run:
+        console.print("\n[underline]Dry-run: would generate:[/underline]")
+        for i, row in enumerate(rows, 1):
+            c = int(row.get("count", count))
+            ar = row.get("aspect_ratio", aspect_ratio)
+            res = row.get("resolution", resolution or "default")
+            m = row.get("model", model) or model
+            console.print(f"  {i}. \"{row['prompt'][:60]}\"  — {c} img(s), {ar}, {res}, {m}")
+        return
+
+    # Resolve output dir
+    output_dir = Path(output)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Build generator
+    generator = GeminiImageGenerator(api_key=resolved_key, model=model)
+
+    ext = "png" if image_format == "png" else "jpg"
+    total_images = sum(int(row.get("count", count)) for row in rows)
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        overall = progress.add_task(
+            f"Generating {total_images} image(s) across {len(rows)} prompt(s)...",
+            total=total_images,
+        )
+
+        for row in rows:
+            prompt = row["prompt"]
+            c = int(row.get("count", count))
+            ar = row.get("aspect_ratio", aspect_ratio)
+            res = row.get("resolution", resolution)
+            m = row.get("model", model) or model
+
+            # Use per-row model if specified
+            gen = generator
+            if m != model:
+                gen = GeminiImageGenerator(api_key=resolved_key, model=m)
+
+            prompt_slug = slugify(prompt)[:40]
+
+            try:
+                images = gen.generate(
+                    prompt=prompt,
+                    count=c,
+                    aspect_ratio=ar,
+                    person_generation=person_generation,
+                    resolution=res if res else None,
+                )
+            except Exception as e:
+                console.print(f"\n[red]✗ Error on \"{prompt[:50]}\":[/red] {e}")
+                progress.update(overall, advance=c)
+                continue
+
+            for i, img in enumerate(images, 1):
+                filename = f"{prompt_slug}_{i}.{ext}"
+                filepath = output_dir / filename
+                img.save(filepath)
+                progress.update(overall, advance=1)
+
+    console.print(f"[green]Done![/green] {total_images} image(s) saved to [bold]{output_dir.resolve()}[/bold]")
+
+
 if __name__ == "__main__":
     main()
