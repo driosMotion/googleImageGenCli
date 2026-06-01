@@ -1,0 +1,24 @@
+# GoolgeImageCreation configuration
+# Copy to ~/.goolge-img/config.yaml and fill in your API key
+
+# API key for Google Gemini (required)
+# Alternatively, set the GEMINI_API_KEY environment variable
+api_key: ""
+
+# Default model for image generation
+default_model: "gemini-2.0-flash-exp"
+
+# Default number of images per request (1–8)
+default_count: 1
+
+# Default aspect ratio: 1:1, 3:4, 4:3, 9:16, 16:9
+default_aspect_ratio: "1:1"
+
+# Default output directory (relative or absolute)
+default_output_dir: "./goolge-images"
+
+# Output image format: png or jpeg
+image_format: "png"
+
+# Allow generation of people: allow or dont_allow
+person_generation: "allow"
